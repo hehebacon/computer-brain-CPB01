@@ -49,6 +49,24 @@ test("recovers one mistyped word in a known greeting, including the second word"
  assert.equal(result.correctedText,"xin chao");
 });
 
+
+test("recovers two small typos in a known greeting within the total edit budget",()=>{
+ const result=understandInput("xuyn chai");
+ assert.equal(result.status,"corrected");
+ assert.equal(result.correctedText,"xin chao");
+ assert.equal(result.original,"xuyn chai");
+ assert.equal(result.intentHint,"greeting");
+ assert.equal(result.corrections.length,2);
+ assert.ok(result.confidence>=0.82);
+});
+
+test("does not rewrite unrelated multiword text just because individual words are misspelled",()=>{
+ for(const raw of ["xuyn xyz","zzzz qqqq","xin qqqq"]){
+  const result=understandInput(raw);
+  assert.notEqual(result.correctedText,"xin chao",raw);
+ }
+});
+
 test("leaves already-correct greetings unchanged",()=>{
  const result=understandInput("xin chao");
  assert.equal(result.status,"unchanged");
