@@ -37,10 +37,12 @@ function matchPhrase(inputTokens,phrase){
  for(let i=0;i<inputTokens.length;i++){
   const actual=inputTokens[i],expected=phrase.tokens[i];
   if(actual===expected)continue;
-  // Correct at most one token, and only against a known short greeting phrase.
-  if(corrections.length||actual.length<3||expected.length<3)return null;
+  // Allow up to two small typo corrections, but only inside a known phrase.
+  // A strict total edit budget prevents broad or speculative rewriting.
+  if(actual.length<3||expected.length<3)return null;
   const distance=editDistance(actual,expected);
   if(distance>2||distance/Math.max(actual.length,expected.length)>0.5)return null;
+  if(corrections.length>=2||cost+distance>3)return null;
   corrections.push({from:actual,to:expected,distance});cost+=distance;
  }
  return corrections.length?{corrections,confidence:Math.max(0.82,phrase.confidence-cost*0.025)}:null;
